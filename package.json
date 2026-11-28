@@ -8,7 +8,6 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "deploy": "npm run build && gh-pages -d dist",
     "clean": "rm -rf dist node_modules/.vite"
   },
   "dependencies": {
@@ -27,7 +26,8 @@
     "motion": "^12.23.24",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "tailwind-merge": "^3.3.1"
+    "tailwind-merge": "^3.3.1",
+    "@pollinations/sdk": "5.1.0-alpha.40"
   },
   "devDependencies": {
     "@eslint/js": "^9.36.0",

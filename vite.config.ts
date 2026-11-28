@@ -4,7 +4,7 @@ import { defineConfig } from "vite";
 // https://vite.dev/config/
 export default defineConfig({
     plugins: [react()],
-    base: "/", // Cloudflare Pages deployment (root path)
+    base: "/",
     server: {
         proxy: {
             "/api/text": {

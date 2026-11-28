@@ -1,12 +1,38 @@
+import { useState } from "react";
+
 interface AuthGateProps {
     onLogin: () => void;
+    isHydrated: boolean;
+    authError?: string;
 }
 
 /**
  * Full-screen blocking gate shown when user has not connected their Pollinations account.
  * Immersive fantasy-themed design.
  */
-export function AuthGate({ onLogin }: AuthGateProps) {
+export function AuthGate({ onLogin, isHydrated, authError }: AuthGateProps) {
+    const [saveError, setSaveError] = useState("");
+    const [saveImported, setSaveImported] = useState(false);
+
+    async function importSave(file: File) {
+        setSaveError("");
+        setSaveImported(false);
+        try {
+            const text = await file.text();
+            const save = JSON.parse(text);
+            if (save?.saveVersion !== "1.0" || typeof save.character?.name !== "string") {
+                throw new Error("Invalid save");
+            }
+            if (localStorage.getItem("rpgGameState")) {
+                setSaveError("There’s already a saved game in this browser.");
+                return;
+            }
+            localStorage.setItem("rpgGameState", text);
+            setSaveImported(true);
+        } catch {
+            setSaveError("Could not import this save. Choose a game save exported from AI Dungeon Master.");
+        }
+    }
     return (
         <div
             className="min-h-screen text-foreground flex flex-col items-center justify-center p-6 relative overflow-hidden"
@@ -133,6 +159,7 @@ export function AuthGate({ onLogin }: AuthGateProps) {
                 <button
                     type="button"
                     onClick={onLogin}
+                    disabled={!isHydrated}
                     className="w-full py-4 px-8 rounded-xl font-bold text-lg transition-all duration-200 cursor-pointer hover:scale-[1.02] active:scale-[0.97]"
                     style={{
                         background:
@@ -147,11 +174,29 @@ export function AuthGate({ onLogin }: AuthGateProps) {
                     Connect your Pollinations account
                 </button>
 
-                {/* Footer note */}
-                <p className="text-xs mt-5" style={{ color: "#8a7a66" }}>
-                    You'll be redirected to Pollinations to authorize, then
-                    brought right back.
-                </p>
+                {authError && <p role="alert" className="mt-4">{authError}</p>}
+                <details className="mt-5 text-sm text-[#c4b097]">
+                    <summary className="cursor-pointer">Restore a saved game</summary>
+                    <p className="my-2">
+                        <a href="https://ai-dungeon-master.pollinations.ai/export-save.html"
+                           className="underline" target="_blank" rel="noopener noreferrer">
+                            Download your save from the old site
+                        </a>
+                        {" in the browser where you saved it, then choose the file below."}
+                    </p>
+                    <input
+                        type="file"
+                        aria-label="Import saved game"
+                        accept="application/json,.json"
+                        className="max-w-full"
+                        onChange={(event) => {
+                            const file = event.currentTarget.files?.[0];
+                            if (file) void importSave(file);
+                        }}
+                    />
+                    {saveError && <p role="alert">{saveError}</p>}
+                    {saveImported && <p role="status">Save restored. Connect to continue.</p>}
+                </details>
             </div>
 
             {/* CSS keyframes for floating particles */}

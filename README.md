@@ -2,7 +2,7 @@
 
 **An immersive text-based RPG powered by AI-generated storytelling, dynamic image generation, and interactive gameplay. Experience solo D&D adventures with an intelligent AI dungeon master that creates unique stories, characters, and visuals in real-time.**
 
-![AI Dungeon Master](https://image.pollinations.ai/prompt/fantasy-rpg-dungeon-master-medieval-castle-digital-art-atmospheric?width=800&height=400&model=flux)
+![AI Dungeon Master](public/og-image.png)
 
 ## 🌟 **Project Overview**
 
@@ -205,8 +205,8 @@ interface StoryEntry {
 
 ```bash
 # Clone the repository
-git clone https://github.com/pollinations/pollinations.git
-cd pollinations/apps/ai-dungeon-master
+git clone https://github.com/pollinations/ai-dungeon-master.git
+cd ai-dungeon-master
 
 # Install dependencies
 npm install
@@ -219,7 +219,7 @@ npm run dev
 
 ### **🚀 Live Demo**
 
-🎮 **Play Now:** [AI Dungeon Master](https://github.com/pollinations/pollinations/tree/main/apps/ai-dungeon-master)
+🎮 **Play Now:** [AI Dungeon Master](https://ai-dungeon-master.pollinations.app)
 
 ### **Production Build**
 
@@ -555,8 +555,8 @@ This app is part of the Pollinations ecosystem. Check the main repository for li
 1. **Clone & Install**:
 
    ```bash
-   git clone https://github.com/pollinations/pollinations.git
-   cd "pollinations/apps/ai-dungeon-master"
+   git clone https://github.com/pollinations/ai-dungeon-master.git
+   cd ai-dungeon-master
    npm install
    npm run dev
    ```
@@ -581,3 +581,11 @@ _Developed for Hacktoberfest 2025 - Showcasing the future of AI-powered interact
 - **Updates**: Follow the repository for latest enhancements
 
 **Happy Adventuring! 🗡️🐉✨**
+
+## Hosting
+
+The production site is [`ai-dungeon-master.pollinations.app`](https://ai-dungeon-master.pollinations.app/). GitHub Actions builds the `production` branch and publishes `dist` through Pollinations Sites.
+
+Visitors connect their own Pollinations accounts. For registered App Key attribution, set the public `VITE_POLLINATIONS_APP_KEY` at build time and register the exact callback URL `https://ai-dungeon-master.pollinations.app/` in Enter.
+
+Originally contributed by [@codevector-2003](https://github.com/codevector-2003) in [pollinations/pollinations#4506](https://github.com/pollinations/pollinations/pull/4506).

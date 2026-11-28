@@ -4,7 +4,7 @@ import { CharacterCreation } from "./components/CharacterCreation.tsx";
 import { GalleryModal } from "./components/GalleryModal.tsx";
 import { MainGameScreen } from "./components/MainGameScreen.tsx";
 import { StoryHistory } from "./components/StoryHistory.tsx";
-import { useAuth } from "./hooks/useAuth.ts";
+import { useAuth } from "@pollinations/sdk/react";
 import { countPendingUploads, uploadToMedia } from "./utils/mediaUpload.ts";
 
 // API Configuration
@@ -78,7 +78,7 @@ interface GameState {
 }
 
 export default function App() {
-    const { apiKey, isLoggedIn, login, logout } = useAuth();
+    const { apiKey, error: authError, isHydrated, isLoggedIn, login, logout } = useAuth();
 
     const [gameState, setGameState] = useState<GameState>({
         character: null,
@@ -944,7 +944,13 @@ Core rules you must ALWAYS follow:
     };
 
     if (!isLoggedIn) {
-        return <AuthGate onLogin={login} />;
+        return (
+            <AuthGate
+                onLogin={() => login()}
+                isHydrated={isHydrated}
+                authError={authError?.message}
+            />
+        );
     }
 
     return (
