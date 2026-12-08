@@ -1,25 +1,61 @@
 const MEDIA_URL = "https://media.pollinations.ai";
-const MEDIA_HOST = "media.pollinations.ai";
+const UNLISTED_IMAGE = "#unlisted";
 
-/** Check if a URL is already uploaded to media.pollinations.ai */
-function isMediaUrl(url: string): boolean {
+/** Generated media stays unlisted until the player chooses Upload & Save. */
+function isGalleryUrl(url: string): boolean {
     try {
-        return new URL(url).hostname === MEDIA_HOST;
+        const parsed = new URL(url);
+        return parsed.origin === MEDIA_URL && parsed.hash !== UNLISTED_IMAGE;
     } catch {
         return false;
+    }
+}
+
+export async function generateImage(
+    prompt: string,
+    width: number,
+    height: number,
+    apiKey?: string | null,
+): Promise<string> {
+    if (!apiKey) return "";
+
+    const url = new URL(
+        `https://gen.pollinations.ai/image/${encodeURIComponent(prompt)}`,
+    );
+    url.search = new URLSearchParams({
+        model: "flux",
+        width: String(width),
+        height: String(height),
+        seed: String(Math.floor(Math.random() * 2_147_483_647)),
+    }).toString();
+
+    try {
+        const response = await fetch(url, {
+            headers: { Authorization: `Bearer ${apiKey}` },
+        });
+        if (!response.ok) return "";
+        const link = response.headers
+            .get("Link")
+            ?.match(/^<([^>]+)>; rel="enclosure"$/)?.[1];
+        await response.body?.cancel();
+        return link && new URL(link).origin === MEDIA_URL
+            ? `${link}${UNLISTED_IMAGE}`
+            : "";
+    } catch {
+        return "";
     }
 }
 
 /**
  * Upload a generated image to the public AI Dungeon Master media gallery.
  * Returns the stored media URL on success, or the original URL on any error.
- * Skips upload if already a media URL (idempotent).
+ * Skips upload if already a gallery URL (idempotent).
  */
 export async function uploadToMedia(
     genUrl: string,
     apiKey: string,
 ): Promise<string> {
-    if (!genUrl || isMediaUrl(genUrl)) return genUrl;
+    if (!genUrl || isGalleryUrl(genUrl)) return genUrl;
 
     try {
         const response = await fetch(genUrl);
@@ -46,7 +82,7 @@ export async function uploadToMedia(
 }
 
 /**
- * Count how many image URLs in the game state have NOT yet been uploaded to media.pollinations.ai.
+ * Count how many images in the game state have yet to be published in the gallery.
  * Used to show the user how many images will be uploaded on save.
  */
 export function countPendingUploads(gameState: {
@@ -59,24 +95,24 @@ export function countPendingUploads(gameState: {
 
     if (
         gameState.character?.avatar &&
-        !isMediaUrl(gameState.character.avatar)
+        !isGalleryUrl(gameState.character.avatar)
     ) {
         count++;
     }
 
     if (
         gameState.currentScene?.image &&
-        !isMediaUrl(gameState.currentScene.image)
+        !isGalleryUrl(gameState.currentScene.image)
     ) {
         count++;
     }
 
     for (const entry of gameState.storyHistory) {
-        if (entry.image && !isMediaUrl(entry.image)) count++;
+        if (entry.image && !isGalleryUrl(entry.image)) count++;
     }
 
     for (const item of gameState.inventory) {
-        if (item.image && !isMediaUrl(item.image)) count++;
+        if (item.image && !isGalleryUrl(item.image)) count++;
     }
 
     return count;

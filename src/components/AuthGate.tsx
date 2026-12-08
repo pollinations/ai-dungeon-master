@@ -19,7 +19,17 @@ export function AuthGate({ onLogin, isHydrated, authError }: AuthGateProps) {
         setSaveImported(false);
         try {
             const text = await file.text();
-            const save = JSON.parse(text);
+            const save = JSON.parse(text, (key, value) => {
+                if (
+                    (key === "image" || key === "avatar") &&
+                    typeof value === "string" &&
+                    /^https:\/\/(gen|image)\.pollinations\.ai\//.test(value) &&
+                    new URL(value).searchParams.has("key")
+                ) {
+                    return "";
+                }
+                return value;
+            });
             if (save?.saveVersion !== "1.0" || typeof save.character?.name !== "string") {
                 throw new Error("Invalid save");
             }
@@ -27,7 +37,7 @@ export function AuthGate({ onLogin, isHydrated, authError }: AuthGateProps) {
                 setSaveError("There’s already a saved game in this browser.");
                 return;
             }
-            localStorage.setItem("rpgGameState", text);
+            localStorage.setItem("rpgGameState", JSON.stringify(save));
             setSaveImported(true);
         } catch {
             setSaveError("Could not import this save. Choose a game save exported from AI Dungeon Master.");

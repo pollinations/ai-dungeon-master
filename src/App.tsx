@@ -5,12 +5,15 @@ import { GalleryModal } from "./components/GalleryModal.tsx";
 import { MainGameScreen } from "./components/MainGameScreen.tsx";
 import { StoryHistory } from "./components/StoryHistory.tsx";
 import { useAuth } from "@pollinations/sdk/react";
-import { countPendingUploads, uploadToMedia } from "./utils/mediaUpload.ts";
+import {
+    countPendingUploads,
+    generateImage,
+    uploadToMedia,
+} from "./utils/mediaUpload.ts";
 
 // API Configuration
 const API_URL = {
     story: "https://gen.pollinations.ai/v1/chat/completions",
-    image: "https://gen.pollinations.ai/image/",
 };
 // Enhanced interfaces
 interface Character {
@@ -360,56 +363,23 @@ Core rules you must ALWAYS follow:
         return text;
     };
 
-    // Fetch AI-generated image
-    const fetchImage = async (description: string): Promise<string> => {
-        try {
-            // Validate input
-            if (!description || description.trim().length === 0) {
-                console.warn("Empty description provided for image generation");
-                return generateFallbackImage("mysterious fantasy scene");
-            }
-
-            // Clean description for better image generation
-            const cleanDescription = description
-                .replace(/[^\w\s,.-]/g, "") // Remove special characters except basic punctuation
-                .replace(/\s+/g, " ") // Normalize whitespace
-                .trim()
-                .substring(0, 200); // Limit length
-
-            if (!apiKey)
-                return generateFallbackImage("mysterious fantasy scene");
-
-            const imagePrompt = `fantasy rpg scene, ${cleanDescription}, digital art, detailed, atmospheric, high quality`;
-            const imageUrl = `${API_URL.image}${encodeURIComponent(imagePrompt)}?width=1024&height=768&model=flux&seed=${Date.now()}&key=${apiKey}`;
-
-            return imageUrl;
-        } catch (error) {
-            console.error("Error fetching image:", error);
-            return generateFallbackImage(description);
-        }
+    const fetchImage = (description: string): Promise<string> => {
+        const scene = description
+            .replace(/[^\w\s,.-]/g, "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 200);
+        const prompt = `fantasy rpg scene, ${scene || "mysterious fantasy scene"}, digital art, detailed, atmospheric, high quality`;
+        return generateImage(prompt, 1024, 768, apiKey);
     };
 
-    // Generate fallback image when main image generation fails
-    const generateFallbackImage = (_description: string): string => {
-        const fallbackPrompt = `fantasy rpg, medieval, atmospheric, digital art`;
-        return `${API_URL.image}${encodeURIComponent(fallbackPrompt)}?width=1024&height=768&model=flux&seed=fallback${apiKey ? `&key=${apiKey}` : ""}`;
-    };
-
-    // Fetch AI-generated character avatar
-    const fetchCharacterAvatar = async (character: {
+    const fetchCharacterAvatar = (character: {
         name: string;
         class: string;
         backstory: string;
     }): Promise<string> => {
-        try {
-            const avatarPrompt = `fantasy character portrait, ${character.name} the ${character.class}, ${character.backstory}, medieval fantasy art, detailed face, character design, portrait style`;
-            if (!apiKey) return "";
-            const avatarUrl = `${API_URL.image}${encodeURIComponent(avatarPrompt)}?width=512&height=512&model=flux&key=${apiKey}`;
-            return avatarUrl;
-        } catch (error) {
-            console.error("Error fetching character avatar:", error);
-            return "";
-        }
+        const prompt = `fantasy character portrait, ${character.name} the ${character.class}, ${character.backstory}, medieval fantasy art, detailed face, character design, portrait style`;
+        return generateImage(prompt, 512, 512, apiKey);
     };
 
     // Detect if story contains combat encounters
@@ -648,20 +618,12 @@ Core rules you must ALWAYS follow:
         }
     };
 
-    // Generate item image
-    const fetchItemImage = async (
+    const fetchItemImage = (
         itemName: string,
         itemType: string,
     ): Promise<string> => {
-        try {
-            const imagePrompt = `fantasy RPG item, ${itemName}, ${itemType}, detailed game asset, item icon, clean background`;
-            if (!apiKey) return "";
-            const imageUrl = `${API_URL.image}${encodeURIComponent(imagePrompt)}?width=256&height=256&model=flux&key=${apiKey}`;
-            return imageUrl;
-        } catch (error) {
-            console.error("Error fetching item image:", error);
-            return "";
-        }
+        const prompt = `fantasy RPG item, ${itemName}, ${itemType}, detailed game asset, item icon, clean background`;
+        return generateImage(prompt, 256, 256, apiKey);
     };
 
     // Generate contextual choices
