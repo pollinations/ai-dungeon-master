@@ -13,7 +13,7 @@ export function SceneArea({ imageUrl }: SceneAreaProps) {
     useEffect(() => {
         setImageLoaded(false);
         setImageError(false);
-    }, []);
+    }, [imageUrl]);
 
     const displayImageUrl = imageError ? "" : imageUrl || "";
 
@@ -51,7 +51,7 @@ export function SceneArea({ imageUrl }: SceneAreaProps) {
                 }}
             >
                 {/* Loading indicator */}
-                {!imageLoaded && (
+                {imageUrl && !imageLoaded && (
                     <div className="absolute inset-0 bg-[#2c1e12] flex items-center justify-center">
                         <div className="text-[#d4a76a] text-center">
                             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#d4a76a] mx-auto mb-2" />
@@ -61,7 +61,7 @@ export function SceneArea({ imageUrl }: SceneAreaProps) {
                 )}
 
                 {/* Error state */}
-                {imageError && imageLoaded && (
+                {(!imageUrl || imageError) && (
                     <div className="absolute inset-0 bg-[#2c1e12] flex items-center justify-center">
                         <p className="text-[#b8a389] text-sm italic">
                             The scene shimmers but refuses to materialize...
